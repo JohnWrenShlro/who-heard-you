@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>谁听见了你 · 你喊一声，谁能听见？</title>
+<meta name="description" content="拖动频率滑杆，看大象、鲸、猫、狗、蝙蝠谁能听见你的声音。一张图看懂动物听力范围。">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0b1026;--card:#161d3d;--card2:#1d2650;--ink:#f4f1e6;--mut:#a8b0d8;--gold:#ffc94d;--teal:#3ee6c4;--pink:#ff7aa2;--vio:#9b8cff}
+body{background:radial-gradient(1200px 600px at 50% -10%,#27306b 0%,var(--bg) 60%);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{text-align:center;color:var(--teal);letter-spacing:.35em;font-size:13px;margin-bottom:10px}
+h1{text-align:center;font-size:clamp(38px,7vw,64px);line-height:1.15;font-weight:900}
+h1 .hl{color:var(--gold)}
+.sub{text-align:center;color:var(--mut);font-size:clamp(15px,2.6vw,19px);margin:14px auto 6px;max-width:640px;line-height:1.7}
+.stage{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:22px;margin-top:24px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.freqrow{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
+.freq{font-size:clamp(44px,9vw,76px);font-weight:900;font-variant-numeric:tabular-nums;color:#fff}
+.unit{font-size:22px;color:var(--mut)}
+.scene{font-size:17px;color:var(--gold);text-align:center;min-height:26px;margin-top:2px;font-weight:700}
+canvas#spec{width:100%;height:150px;display:block;margin-top:14px;border-radius:16px;background:#0a0e24}
+input[type=range]{width:100%;margin:18px 0 6px;-webkit-appearance:none;appearance:none;height:14px;border-radius:99px;background:linear-gradient(90deg,#3b2d8f,#2456c8,#1fa8a0,#37c978,#ffc94d,#ff8a3d,#ff5470,#b04dff);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;border:5px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:5px solid var(--gold);cursor:grab}
+.scale{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.presets button,.btn{background:var(--card2);color:var(--ink);border:1px solid rgba(255,255,255,.18);padding:9px 16px;border-radius:99px;font-size:15px;cursor:pointer;transition:.15s;font-family:inherit}
+.presets button:hover,.btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+.presets button.on{background:var(--gold);color:#231a00;font-weight:800;border-color:var(--gold)}
+.hearline{text-align:center;font-size:19px;margin:22px 0 4px}
+.hearline b{color:var(--teal);font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-top:14px}
+.animal{background:var(--card);border:2px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 10px 13px;text-align:center;transition:.25s;opacity:.42;filter:grayscale(.85)}
+.animal .face{font-size:46px;line-height:1.15;display:inline-block;transition:.25s}
+.animal .name{font-weight:800;font-size:17px;margin-top:4px}
+.animal .range{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.5}
+.animal .verdict{font-size:13px;margin-top:7px;font-weight:700;color:var(--mut)}
+.animal.hears{opacity:1;filter:none;border-color:var(--teal);background:linear-gradient(180deg,#173b3a,#14264a);box-shadow:0 0 0 1px var(--teal),0 10px 26px rgba(62,230,196,.18)}
+.animal.hears .face{animation:perk .5s ease}
+.animal.hears .verdict{color:var(--teal)}
+@keyframes perk{0%{transform:scale(1) rotate(0)}40%{transform:scale(1.22) rotate(-6deg)}70%{transform:scale(1.12) rotate(5deg)}100%{transform:scale(1.08)}}
+.animal.hears .face{transform:scale(1.08)}
+.fact{background:rgba(255,201,77,.1);border:1px dashed rgba(255,201,77,.5);border-radius:16px;padding:14px 18px;margin-top:18px;font-size:16px;line-height:1.7;text-align:center}
+h2{font-size:28px;margin:44px 0 6px;text-align:center}
+.h2sub{text-align:center;color:var(--mut);margin-bottom:18px}
+.quiz{display:grid;gap:14px}
+.q{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px}
+.q p{font-size:17px;font-weight:700;line-height:1.6}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.opts button{background:var(--card2);color:var(--ink);border:1px solid rgba(255,255,255,.18);padding:9px 18px;border-radius:99px;font-size:15px;cursor:pointer;font-family:inherit}
+.opts button.right{background:#14532d;border-color:var(--teal);color:#c8ffe f}
+.opts button.right{background:#14532d;border-color:var(--teal);color:#d6fff2;font-weight:800}
+.opts button.wrong{background:#5b1d2a;border-color:var(--pink);color:#ffe0e8}
+.q .why{display:none;margin-top:12px;color:var(--mut);line-height:1.7;font-size:15px}
+.q.done .why{display:block}
+.score{text-align:center;font-size:19px;margin-top:16px}
+.score b{color:var(--gold);font-size:26px}
+.cardbox{text-align:center;margin-top:18px}
+canvas#card{width:min(520px,100%);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.btn.primary{background:var(--gold);color:#231a00;font-weight:900;border-color:var(--gold);padding:12px 26px;font-size:16px}
+footer{color:#7780ab;font-size:13px;line-height:1.8;margin-top:44px;text-align:center}
+@media(max-width:560px){.animal .face{font-size:38px}.stage{padding:16px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">答 案 另 有 玩 法</div>
+  <h1>你喊一声，<span class="hl">谁听见了你</span>？</h1>
+  <p class="sub">大象能听见地震，蝙蝠能听见超声波，而你听不见的，不代表没人听得见。<br>拖动滑杆，从大地的低吼，滑到蝙蝠的尖叫。</p>
+
+  <div class="stage">
+    <div class="freqrow"><span class="freq" id="freq">1,000</span><span class="unit">Hz</span></div>
+    <div class="scene" id="scene">人声的领地 · 你说话大约在这里</div>
+    <canvas id="spec" width="1800" height="300"></canvas>
+    <input type="range" id="slider" min="0" max="1000" value="600" aria-label="频率">
+    <div class="scale"><span>1 Hz · 大地低吼</span><span>100</span><span>1,000 · 人声</span><span>10,000</span><span>100,000 Hz · 蝙蝠尖叫</span></div>
+    <div class="presets" id="presets"></div>
+    <div class="btnrow">
+      <button class="btn" id="play">▶ 听听这个频率（小声）</button>
+    </div>
+    <p class="hearline">此刻能听见你的，有 <b id="count">0</b> 位听众</p>
+    <div class="grid" id="grid"></div>
+    <div class="fact" id="fact"></div>
+  </div>
+
+  <h2>三道听力小考</h2>
+  <p class="h2sub">猜完生成你的「听力身份证」，截图晒出去。</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score"></p>
+
+  <div class="cardbox">
+    <canvas id="card" width="1040" height="1300"></canvas>
+    <div class="btnrow">
+      <button class="btn primary" id="download">保存我的听力身份证</button>
+      <button class="btn" id="copy">复制分享文案</button>
+    </div>
+  </div>
+
+  <footer>
+    动物听力范围为公开资料的约值（不同研究、个体有差异），仅供好奇探索。<br>
+    试听音量已做安全限制；20,000 Hz 以上只做视觉呈现，不播放超声波。请勿把音量开到最大试听高频。<br>
+    《谁听见了你》· 知乎 AI Works「答案另有玩法」参赛作品
+  </footer>
+</div>
+
+<script>
+const ANIMALS=[
+ {face:"🐘",name:"大象",lo:14,hi:12000,fact:"大象用脚掌「听」地面传来的次声，几公里外同伴的低吼它都收得到。"},
+ {face:"🐋",name:"蓝鲸",lo:7,hi:22000,fact:"蓝鲸的低频歌声能在海洋里传上千公里，是地球上最远的「电话」。"},
+ {face:"🕊️",name:"鸽子",lo:0.5,hi:10000,fact:"鸽子能听见 0.5 Hz 的次声——地震和风暴还没到，它先知道了。"},
+ {face:"🧑",name:"你（人类）",lo:20,hi:20000,fact:"人耳上限约 20,000 Hz，还会随年龄悄悄往下掉。少年时听得见的蚊子音，成年后就没了。"},
+ {face:"🐶",name:"狗",lo:67,hi:45000,fact:"狗哨吹给狗听，你什么也听不见——那正是它的用途。"},
+ {face:"🐱",name:"猫",lo:48,hi:85000,fact:"猫的听力上限约 85,000 Hz，老鼠在墙里的细碎动静，逃不过它的耳朵。"},
+ {face:"🦇",name:"蝙蝠",lo:1000,hi:120000,fact:"蝙蝠发出高达 120,000 Hz 的超声波，靠回声在黑夜里「看」路。"},
+ {face:"🦟",name:"蚊子",lo:100,hi:2000,fact:"蚊子听的不是你的喊声，而是翅膀扇动的嗡嗡——约 600 Hz，是它找同伴的暗号。"},
+];
+const PRESETS=[
+ {label:"🌍 地震次声 10Hz",hz:10,scene:"大地的低吼 · 你什么也听不见"},
+ {label:"🎹 钢琴最低音 27Hz",hz:27.5,scene:"钢琴的尽头 · 胸口先震起来"},
+ {label:"🗣️ 人声 300Hz",hz:300,scene:"人声的领地 · 你说话大约在这里"},
+ {label:"🦟 蚊子嗡嗡 600Hz",hz:600,scene:"夏夜的暗号 · 蚊子在找同伴"},
+ {label:"🎵 高音 C 1046Hz",hz:1046,scene:"歌唱家的高音 · 人人听得见"},
+ {label:"📺 老电视啸叫 15625Hz",hz:15625,scene:"只有年轻人听得见的啸叫"},
+ {label:"🐕 狗哨 30000Hz",hz:30000,scene:"狗的专属铃声 · 你一片安静"},
+ {label:"🦇 蝙蝠回声 80000Hz",hz:80000,scene:"黑夜里的雷达 · 猫和蝙蝠的世界"},
+];
+const QUIZ=[
+ {q:"地震来临前发出的次声（约 10 Hz），谁最先「听」到？",opts:["大象","猫","蝙蝠"],a:0,why:"大象和鸽子都能感知次声。所以地震前动物躁动，不是玄学，是耳朵（和脚掌）比我们灵。"},
+ {q:"超声波驱蚊器发出的约 25,000 Hz，你听不见，谁听得见？",opts:["蓝鲸","狗和猫","鸽子"],a:1,why:"狗能听到约 45,000 Hz，猫约 85,000 Hz。驱蚊器先吵到的，可能是你家宠物。"},
+ {q:"老式电视机 15,625 Hz 的啸叫，为什么大人听不见、孩子却捂耳朵？",opts:["孩子想象力丰富","听力上限随年龄下降","电视只对孩子响"],a:1,why:"人耳高频上限随年龄下降。很多「只有年轻人听得见」的声音，查一查就知道自己几岁了。"},
+];
+const $=id=>document.getElementById(id);
+const slider=$("slider"),grid=$("grid");
+ANIMALS.forEach((a,i)=>{
+  const d=document.createElement("div");d.className="animal";d.id="a"+i;
+  d.innerHTML=`<span class="face">${a.face}</span><div class="name">${a.name}</div><div class="range">${fmt(a.lo)} – ${fmt(a.hi)} Hz</div><div class="verdict">—</div>`;
+  grid.appendChild(d);
+});
+function fmt(n){return n<1?n:n.toLocaleString("en-US")}
+function hzOf(v){return Math.pow(10,v/1000*5)} // 1 .. 100000
+function valOf(hz){return Math.log10(hz)/5*1000}
+let curHz=1000,answered=0,right=0;
+function sceneFor(hz){
+  let best=null,bd=1e9;
+  PRESETS.forEach(p=>{const d=Math.abs(Math.log10(hz/p.hz));if(d<bd){bd=d;best=p}});
+  if(bd<0.06)return best.scene;
+  if(hz<20)return "次声区 · 你的耳朵到不了的地方";
+  if(hz<250)return "低音区 · 身体先于耳朵感觉到";
+  if(hz<4000)return "人声与乐器的主场";
+  if(hz<12000)return "高音区 · 鸟鸣与铃铛在这里";
+  if(hz<20000)return "人耳的边缘 · 年轻人才听得见";
+  return "超声波区 · 宠物的世界，你一片安静";
+}
+function update(){
+  curHz=hzOf(+slider.value);
+  $("freq").textContent=curHz<100?curHz.toFixed(curHz<10?1:0):Math.round(curHz).toLocaleString("en-US");
+  $("scene").textContent=sceneFor(curHz);
+  let n=0,hearers=[];
+  ANIMALS.forEach((a,i)=>{
+    const hears=curHz>=a.lo&&curHz<=a.hi;
+    const el=$("a"+i);el.classList.toggle("hears",hears);
+    el.querySelector(".verdict").textContent=hears?"👂 听见了你":(curHz<a.lo?"太低，听不见":"太高，听不见");
+    if(hears){n++;hearers.push(a)}
+  });
+  $("count").textContent=n;
+  const star=hearers.filter(a=>a.name!=="你（人类）").sort((x,y)=>(y.hi-y.lo)-(x.hi-x.lo))[0]||hearers[0];
+  $("fact").innerHTML=star?`💡 <b>${star.name}</b>：${star.fact}`:"💡 这个频率，一位听众都没有——宇宙在对你保持沉默。";
+  document.querySelectorAll("#presets button").forEach((b,i)=>{
+    b.classList.toggle("on",Math.abs(Math.log10(curHz/PRESETS[i].hz))<0.03);
+  });
+  drawSpec();drawCard();
+}
+PRESETS.forEach(p=>{
+  const b=document.createElement("button");b.textContent=p.label;
+  b.onclick=()=>{slider.value=valOf(p.hz);update()};
+  $("presets").appendChild(b);
+});
+slider.addEventListener("input",update);
+// spectrum
+const spec=$("spec"),sx=spec.getContext("2d");let phase=0;
+function drawSpec(){
+  const W=spec.width,H=spec.height;sx.clearRect(0,0,W,H);
+  const grad=sx.createLinearGradient(0,0,W,0);
+  ["#3b2d8f","#2456c8","#1fa8a0","#37c978","#ffc94d","#ff8a3d","#ff5470","#b04dff"].forEach((c,i)=>grad.addColorStop(i/7,c));
+  // animal range bars
+  ANIMALS.forEach((a,i)=>{
+    const y=18+i*(H-36)/ANIMALS.length,bh=(H-36)/ANIMALS.length-7;
+    const x1=valOf(Math.max(a.lo,1))/1000*W,x2=valOf(Math.min(a.hi,100000))/1000*W;
+    const hears=curHz>=a.lo&&curHz<=a.hi;
+    sx.fillStyle=hears?"rgba(62,230,196,.85)":"rgba(255,255,255,.14)";
+    sx.beginPath();sx.roundRect(x1,y,Math.max(x2-x1,6),bh,6);sx.fill();
+  });
+  // waveform
+  sx.strokeStyle=grad;sx.lineWidth=5;sx.beginPath();
+  const cycles=2+Math.log10(curHz)*4;
+  for(let x=0;x<=W;x+=6){
+    const y=H/2+Math.sin(x/W*Math.PI*2*cycles+phase)*H*0.30*Math.sin(x/W*Math.PI);
+    x===0?sx.moveTo(x,y):sx.lineTo(x,y);
+  }
+  sx.stroke();
+  // cursor
+  const cx=slider.value/1000*W;
+  sx.strokeStyle="#fff";sx.lineWidth=3;sx.setLineDash([8,8]);
+  sx.beginPath();sx.moveTo(cx,6);sx.lineTo(cx,H-6);sx.stroke();sx.setLineDash([]);
+}
+setInterval(()=>{phase+=0.35;drawSpec()},90);
+// safe tone
+let actx=null;
+$("play").onclick=()=>{
+  if(curHz>16000||curHz<30){$("scene").textContent=curHz>16000?"⚠️ 超过 16,000 Hz 只做视觉呈现，保护耳朵":"⚠️ 低于 30 Hz 听不见，只感觉得到震动";return}
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.frequency.value=curHz;o.type="sine";
+  g.gain.setValueAtTime(0,actx.currentTime);
+  g.gain.linearRampToValueAtTime(0.05,actx.currentTime+0.08);
+  g.gain.linearRampToValueAtTime(0,actx.currentTime+1.1);
+  o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+1.15);
+};
+// quiz
+QUIZ.forEach((q,qi)=>{
+  const d=document.createElement("div");d.className="q";
+  d.innerHTML=`<p>${qi+1}. ${q.q}</p><div class="opts"></div><div class="why">${q.why}</div>`;
+  const opts=d.querySelector(".opts");
+  q.opts.forEach((o,oi)=>{
+    const b=document.createElement("button");b.textContent=o;
+    b.onclick=()=>{
+      if(d.classList.contains("done"))return;
+      d.classList.add("done");answered++;
+      b.classList.add(oi===q.a?"right":"wrong");
+      opts.children[q.a].classList.add("right");
+      if(oi===q.a)right++;
+      $("score").innerHTML=answered<3?`已答 ${answered}/3，答对 <b>${right}</b> 道`:
+        `🏆 三道答对 <b>${right}</b> 道——你的听力身份证已生成，在下面保存晒出去吧`;
+      drawCard();
+    };
+    opts.appendChild(b);
+  });
+  $("quiz").appendChild(d);
+});
+// result card
+const card=$("card"),cx2=card.getContext("2d");
+function drawCard(){
+  const W=card.width,H=card.height;
+  const g=cx2.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1d2650");g.addColorStop(1,"#0b1026");
+  cx2.fillStyle=g;cx2.fillRect(0,0,W,H);
+  const rg=cx2.createLinearGradient(60,0,W-60,0);
+  ["#2456c8","#1fa8a0","#37c978","#ffc94d","#ff8a3d","#ff5470"].forEach((c,i)=>rg.addColorStop(i/5,c));
+  cx2.fillStyle=rg;cx2.fillRect(60,54,W-120,10);
+  cx2.textAlign="center";cx2.fillStyle="#3ee6c4";cx2.font="700 34px sans-serif";
+  cx2.fillText("听 力 身 份 证",W/2,140);
+  cx2.fillStyle="#f4f1e6";cx2.font="900 74px sans-serif";
+  cx2.fillText("谁听见了你",W/2,238);
+  cx2.font="400 36px sans-serif";cx2.fillStyle="#a8b0d8";
+  cx2.fillText("我把声音调到了",W/2,330);
+  cx2.fillStyle="#ffc94d";cx2.font="900 110px sans-serif";
+  cx2.fillText((curHz<100?curHz.toFixed(0):Math.round(curHz).toLocaleString("en-US"))+" Hz",W/2,462);
+  const hearers=ANIMALS.filter(a=>curHz>=a.lo&&curHz<=a.hi);
+  cx2.font="400 38px sans-serif";cx2.fillStyle="#a8b0d8";
+  cx2.fillText(hearers.length?`听见我的有 ${hearers.length} 位听众`:"没有一位听众听得见我",W/2,548);
+  cx2.font="90px sans-serif";
+  const faces=hearers.map(a=>a.face).join(" ")||"🌌";
+  cx2.fillText(faces,W/2,680);
+  cx2.font="700 40px sans-serif";cx2.fillStyle="#f4f1e6";
+  cx2.fillText(hearers.map(a=>a.name).join(" · ")||"宇宙保持沉默",W/2,762);
+  // range bars mini
+  ANIMALS.forEach((a,i)=>{
+    const y=830+i*44,x1=120+valOf(Math.max(a.lo,1))/1000*(W-240),x2=120+valOf(Math.min(a.hi,100000))/1000*(W-240);
+    cx2.fillStyle=(curHz>=a.lo&&curHz<=a.hi)?"rgba(62,230,196,.9)":"rgba(255,255,255,.16)";
+    cx2.beginPath();cx2.roundRect(x1,y,Math.max(x2-x1,8),24,12);cx2.fill();
+    cx2.font="30px sans-serif";cx2.textAlign="right";cx2.fillStyle="#f4f1e6";
+    cx2.fillText(a.face,104,y+26);cx2.textAlign="center";
+  });
+  cx2.font="700 38px sans-serif";cx2.fillStyle="#ffc94d";
+  cx2.fillText(answered===3?`听力小考 ${right}/3 · 你能听见多少？`:"你喊一声，谁能听见？",W/2,1240);
+}
+$("download").onclick=()=>{
+  const a=document.createElement("a");
+  a.download="谁听见了你-听力身份证.png";a.href=card.toDataURL("image/png");a.click();
+};
+$("copy").onclick=async e=>{
+  const hearers=ANIMALS.filter(a=>curHz>=a.lo&&curHz<=a.hi).map(a=>a.name).join("、")||"没有一位听众";
+  const text=`我把声音调到 ${Math.round(curHz).toLocaleString("en-US")} Hz，听见我的有：${hearers}。你喊一声，谁能听见？#答案另有玩法`;
+  try{await navigator.clipboard.writeText(text);e.target.textContent="已复制，去晒吧 ✓"}
+  catch(_){e.target.textContent=text}
+  setTimeout(()=>e.target.textContent="复制分享文案",2600);
+};
+slider.value=valOf(300);update();
+</script>
+</body>
+</html>
